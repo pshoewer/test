@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 영안 계열사 총무 간담회 · 행운권 추첨</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+      opacity: 0;
+      animation: fadeDown 0.6s ease forwards;
+    }
+    .header .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+    .header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .stage {
+      width: 100%;
+      max-width: 380px;
+      perspective: 1200px;
+      z-index: 2;
+    }
+    .card-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 440px;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-wrap.flipped {
+      transform: rotateY(180deg);
+    }
+    .card-wrap.shake {
+      animation: shakeIt 0.55s ease-in-out;
+    }
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 26px;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .front {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      cursor: pointer;
+    }
+    .front .gift-icon {
+      font-size: 72px;
+      animation: pulseBounce 1.4s infinite ease-in-out;
+      margin-bottom: 18px;
+    }
+    .front h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .front p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .open-btn {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 32px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.35);
+      animation: glow 1.8s infinite alternate;
+    }
+    .back {
+      transform: rotateY(180deg);
+      background: linear-gradient(155deg, #1e293b, #0f172a);
+    }
+    .back.win-olive {
+      background: linear-gradient(155deg, #1a2e05, #0f172a 75%);
+      border-color: rgba(163, 230, 53, 0.4);
+    }
+    .back.win-star {
+      background: linear-gradient(155deg, #064e3b, #0f172a 75%);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .back.miss {
+      background: linear-gradient(155deg, #31102f, #0f172a 75%);
+      border-color: rgba(244, 114, 182, 0.35);
+    }
+    .result-emoji {
+      font-size: 68px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+    .flipped .result-emoji.win-anim {
+      animation: popTada 0.8s 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .flipped .result-emoji.miss-anim {
+      animation: wobble 0.9s 0.45s ease-in-out both;
+    }
+    .stamp {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+      transform: scale(2.2) rotate(-12deg);
+      opacity: 0;
+    }
+    .flipped .stamp {
+      animation: stampDrop 0.45s 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .stamp.win {
+      border: 2px solid #facc15;
+      color: #facc15;
+      background: rgba(250, 204, 21, 0.12);
+    }
+    .stamp.miss {
+      border: 2px solid #fb7185;
+      color: #fb7185;
+      background: rgba(251, 113, 133, 0.12);
+    }
+    .result-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+    .result-desc {
+      font-size: 14.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      word-break: keep-all;
+      margin-bottom: 18px;
+    }
+    .coupon-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    .coupon-box strong {
+      display: block;
+      font-size: 14px;
+      color: #fde047;
+      margin-bottom: 4px;
+    }
+    .preview-nav {
+      margin-top: 18px;
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 20;
+    }
+    .preview-nav a {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(255,255,255,0.08);
+      padding: 6px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.06); } }
+    @keyframes glow { from { box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3); } to { box-shadow: 0 12px 32px rgba(239, 68, 68, 0.55); } }
+    @keyframes popTada {
+      0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+      60% { transform: scale(1.2) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes wobble {
+      0% { transform: rotate(0deg) scale(0.8); }
+      25% { transform: rotate(-16deg) scale(1.1); }
+      50% { transform: rotate(14deg) scale(1.1); }
+      75% { transform: rotate(-10deg) scale(1.05); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    @keyframes stampDrop {
+      to { transform: scale(1) rotate(-6deg); opacity: 1; }
+    }
+    @keyframes shakeIt {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-1deg); }
+      40% { transform: translateX(10px) rotate(1deg); }
+      60% { transform: translateX(-8px) rotate(-1deg); }
+      80% { transform: translateX(6px) rotate(1deg); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="header">
+    <div class="badge">2026.12.09 · 영안 계열사 총무 간담회</div>
+    <h1>🎁 블라인드 행운권 결과 확인</h1>
+  </div>
+
+  <div class="stage">
+    <div class="card-wrap" id="cardWrap">
+      <div class="face front" onclick="reveal()">
+        <div class="gift-icon">🎁</div>
+        <h2>두근두근! 행운권 도착</h2>
+        <p>아래 버튼을 누르면<br/>오늘의 깜짝 결과가 공개됩니다!</p>
+        <button class="open-btn" type="button">결과 열어보기 ✨</button>
+      </div>
+      <div class="face back" id="backFace">
+        <div class="result-emoji" id="resEmoji">🎉</div>
+        <div class="stamp" id="resStamp">당첨!</div>
+        <div class="result-title" id="resTitle"></div>
+        <div class="result-desc" id="resDesc"></div>
+        <div class="coupon-box" id="resExtra"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-nav" id="previewNav">
+    <a href="?c=1&preview=1">1. 올리브영 당첨</a>
+    <a href="?c=2&preview=1">2. 스타벅스 당첨</a>
+    <a href="?c=3&preview=1">3. 꽝(일일채용권)</a>
+    <a href="?c=4&preview=1">4. 꽝(악수·귀가권)</a>
+  </div>
+
+  <script>
+    const CARDS = {
+      "1": {
+        type: "win",
+        theme: "win-olive",
+        emoji: "🌿",
+        stamp: "🎉 축하 당첨!",
+        title: "올리브영 기프트카드\n3만 원권 당첨!",
+        desc: "2026년 한 해 동안 고생 많으셨습니다!\n오늘의 주인공으로 당첨되셨어요 👏",
+        extraTitle: "📱 모바일 쿠폰 코드 / QR 안내",
+        extraText: "박성호 상무님께서 쿠폰 코드·QR을 바로 전송해 드립니다!"
+      },
+      "2": {
+        type: "win",
+        theme: "win-star",
+        emoji: "☕",
+        stamp: "🎉 축하 당첨!",
+        title: "스타벅스 케이크 세트\n기프트콘 당첨!",
+        desc: "달콤한 케이크와 커피 한 잔으로\n올겨울 따뜻하게 충전하세요 ✨",
+        extraTitle: "📱 모바일 쿠폰 코드 / QR 안내",
+        extraText: "박성호 상무님께서 쿠폰 코드·QR을 바로 전송해 드립니다!"
+      },
+      "3": {
+        type: "miss",
+        theme: "miss",
+        emoji: "🫡",
+        stamp: "꽝! (특별권)",
+        title: "축! 종합 총무\n일일 채용권 당첨(?)",
+        desc: "경품 대신 영광의 자리에 발탁되셨습니다!\n2027년 계열사 총무 행사 기획단으로\n자동 임명(무보수·열정페이) 되셨어요 🤣",
+        extraTitle: "📜 혜택 안내",
+        extraText: "유효기간: 2027년 첫 총무 모임까지 (양도 불가)"
+      },
+      "4": {
+        type: "miss",
+        theme: "miss",
+        emoji: "🤝",
+        stamp: "꽝! (특급권)",
+        title: "상무님과의 따뜻한\n악수권 1회 (+막차 귀가권)",
+        desc: "아쉽지만 꽝! 대신 오늘 박성호 상무님의\n찐~한 격려 악수 1회와\n안전한 귀가 응원을 듬뿍 드립니다 💨",
+        extraTitle: "📜 혜택 안내",
+        extraText: "현장 즉시 사용 가능 · 비 오니 우산 챙기세요!"
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    const id = CARDS[params.get("c")] ? params.get("c") : "1";
+    const data = CARDS[id];
+
+    if (params.get("preview") === "1") {
+      document.getElementById("previewNav").style.display = "flex";
+    }
+
+    const back = document.getElementById("backFace");
+    const emojiEl = document.getElementById("resEmoji");
+    const stampEl = document.getElementById("resStamp");
+    const titleEl = document.getElementById("resTitle");
+    const descEl = document.getElementById("resDesc");
+    const extraEl = document.getElementById("resExtra");
+
+    back.classList.add(data.theme);
+    emojiEl.textContent = data.emoji;
+    emojiEl.classList.add(data.type === "win" ? "win-anim" : "miss-anim");
+    stampEl.textContent = data.stamp;
+    stampEl.classList.add(data.type);
+    titleEl.innerText = data.title;
+    descEl.innerText = data.desc;
+    extraEl.innerHTML = `<strong>${data.extraTitle}</strong><span>${data.extraText}</span>`;
+
+    let opened = false;
+    function reveal() {
+      if (opened) return;
+      opened = true;
+      const wrap = document.getElementById("cardWrap");
+      wrap.classList.add("flipped");
+      if (data.type === "win") {
+        setTimeout(launchConfetti, 350);
+      } else {
+        setTimeout(() => wrap.classList.add("shake"), 520);
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#facc15", "#4ade80", "#60a5fa", "#f472b6", "#fb923c", "#ffffff"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.6,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 160) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
