@@ -42,8 +42,36 @@
   }
   #muteBtn.off{color:#8b97ad;border-color:rgba(255,255,255,.1)}
 
+  /* ============ 잘못된 코드 안내 ============ */
+  #screenCode .code-inner{width:100%;max-width:336px;display:flex;flex-direction:column;align-items:center}
+  .code-emoji{font-size:56px;line-height:1;margin-bottom:16px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))}
+  .code-title{font-size:22px;font-weight:900;line-height:1.3;letter-spacing:-.02em;margin-bottom:11px}
+  .code-desc{font-size:12.5px;line-height:1.7;color:var(--muted);margin-bottom:22px;word-break:keep-all}
+
+  /* 개인 노래 · 다시 듣기 */
+  #songBtn{
+    position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:92;
+    display:inline-flex;align-items:center;gap:7px;
+    border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:9px 14px;
+    background:rgba(18,24,38,.8);color:#e9eefb;font-family:inherit;
+    font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 8px 22px rgba(0,0,0,.4);
+    transition:opacity .2s,border-color .2s,color .2s,transform .12s;
+  }
+  #songBtn:active{transform:scale(.96)}
+  #songBtn.playing{border-color:rgba(255,215,106,.75);color:#ffe9a3}
+  #songBtn.dim{opacity:.42}
+  #songBtn.nudge{animation:songNudge .45s ease}
+  #songBtn .eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+  #songBtn .eq i{width:2.5px;height:30%;border-radius:2px;background:#ffd76a;opacity:.5}
+  #songBtn.playing .eq i{opacity:1;animation:eqBar .85s ease-in-out infinite}
+  #songBtn .eq i:nth-child(2){animation-delay:.18s}
+  #songBtn .eq i:nth-child(3){animation-delay:.36s}
+  #songBtn .eq i:nth-child(4){animation-delay:.54s}
+
   /* ============ 0단계: 이름 선택 + 시작 ============ */
-  #screenStart{overflow-y:auto;justify-content:flex-start}
+  #screenStart{overflow-y:auto;justify-content:flex-start;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
   .start-inner{width:100%;max-width:382px;margin:auto;display:flex;flex-direction:column;align-items:center}
   .badge{
     display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;
@@ -60,6 +88,7 @@
   .start-sub{font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:14px}
 
   .names{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .name-chip.wide{grid-column:1 / -1}
   .name-chip{
     height:42px;border-radius:13px;cursor:pointer;
     border:1px solid rgba(255,255,255,.16);
@@ -109,7 +138,6 @@
   body[data-card="1"] #op1{display:flex}
   body[data-card="2"] #op2{display:flex}
   body[data-card="3"] #op3{display:flex}
-  body[data-card="4"] #op4{display:flex}
 
   .hud{width:100%;max-width:336px;transition:opacity .26s ease,transform .26s ease}
   .hud-label{display:flex;align-items:center;justify-content:center;gap:7px;font-size:10px;font-weight:800;letter-spacing:.19em;color:#ffd76a}
@@ -239,7 +267,7 @@
 
   /* 다음 단계 터치 버튼 */
   .act-btn{
-    position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    position:absolute;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));
     transform:translateX(-50%) translateY(12px);
     z-index:45;max-width:calc(100% - 28px);
     border:none;border-radius:99px;padding:14px 18px;
@@ -254,7 +282,7 @@
   .act-btn.second{background:linear-gradient(135deg,#fff,#dbe8ff 45%,#8fb8ff);color:#0d1b33;box-shadow:0 14px 34px rgba(120,170,255,.42),inset 0 1px 0 rgba(255,255,255,.8)}
 
   /* ============ 최종 ============ */
-  #screenFinal{overflow-y:auto;justify-content:flex-start;padding-top:calc(26px + env(safe-area-inset-top))}
+  #screenFinal{overflow-y:auto;justify-content:flex-start;padding-top:calc(26px + env(safe-area-inset-top));padding-bottom:calc(74px + env(safe-area-inset-bottom))}
   #screenFinal .inner{width:100%;max-width:394px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;perspective:1000px}
   .result-card{position:relative;width:100%;border-radius:26px;padding:26px 20px 22px;overflow:hidden;transform-style:preserve-3d;backface-visibility:hidden}
   .result-card.win{animation:spinIn .95s cubic-bezier(.18,.9,.24,1) both}
@@ -340,6 +368,8 @@
   @keyframes popTada{0%{opacity:0;transform:scale(.3) rotate(-16deg)}60%{opacity:1;transform:scale(1.22) rotate(9deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
   @keyframes wobble{0%{transform:rotate(0) scale(.8)}25%{transform:rotate(-15deg) scale(1.1)}50%{transform:rotate(13deg) scale(1.1)}75%{transform:rotate(-9deg) scale(1.04)}100%{transform:rotate(0) scale(1)}}
   @keyframes actPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
+  @keyframes eqBar{0%,100%{height:28%}50%{height:100%}}
+  @keyframes songNudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
   @media (prefers-reduced-motion:reduce){
     .big-btn::after,.result-card.win::before{animation:none}
   }
@@ -350,7 +380,11 @@
 <canvas id="fx"></canvas>
 <div id="flash"></div>
 <button id="muteBtn" type="button" aria-label="소리 끄기">🔊</button>
-<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+<audio id="song" preload="auto" playsinline webkit-playsinline></audio>
+<button id="songBtn" type="button" class="dim" aria-label="노래 다시 듣기">
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span>다시 듣기</span>
+</button>
 
 <!-- ============ 0. 이름 선택 & 시작 ============ -->
 <section id="screenStart" class="screen active">
@@ -365,17 +399,29 @@
     <p class="start-sub">이름을 선택하고 봉투를 열어보세요</p>
 
     <div class="names" id="namePicker">
-      <button class="name-chip" type="button" data-name="구희영 대리">구희영 대리</button>
-      <button class="name-chip" type="button" data-name="서민실 차장">서민실 차장</button>
-      <button class="name-chip" type="button" data-name="김혜영 대리">김혜영 대리</button>
-      <button class="name-chip" type="button" data-name="임준형 부장">임준형 부장</button>
+      <button class="name-chip" type="button" data-name="구희영 대리" data-song="songs/guheeyeong.m4a">구희영 대리</button>
+      <button class="name-chip" type="button" data-name="김혜영 대리" data-song="songs/kimhyeyeong.m4a">김혜영 대리</button>
+      <button class="name-chip wide" type="button" data-name="서민실 차장" data-song="songs/seominsil.m4a">서민실 차장</button>
     </div>
 
     <button id="startBtn" class="big-btn" type="button" disabled>
       <span class="big-btn-main">🎁 행운권 봉투 열기</span>
-      <span class="big-btn-sub" id="startSub">🔊 소리 켜짐 · 이름을 먼저 선택해 주세요</span>
+      <span class="big-btn-sub" id="startSub">🎵 이름을 선택하면 그분의 노래가 재생됩니다</span>
     </button>
-    <p class="start-tip">※ 소리가 나지 않으면 우측 상단 🔊 버튼을 눌러주세요</p>
+    <p class="start-tip">※ 이름을 누르면 노래가 바로 재생됩니다 · 다시 들으려면 왼쪽 아래 <b>다시 듣기</b></p>
+  </div>
+</section>
+
+<!-- ============ 잘못된 코드 안내 ============ -->
+<section id="screenCode" class="screen">
+  <div class="code-inner">
+    <div class="code-emoji" aria-hidden="true">🎫</div>
+    <h1 class="code-title">행운권 링크를<br>확인할 수 없습니다</h1>
+    <p class="code-desc">받으신 QR 코드를 다시 찍어 접속해 주세요.<br>계속 안 되면 박성호 부장님께 말씀해 주세요.</p>
+    <button id="codeHome" class="big-btn" type="button">
+      <span class="big-btn-main">🔄 처음 화면으로</span>
+      <span class="big-btn-sub">행운권 QR로 다시 접속하기</span>
+    </button>
   </div>
 </section>
 
@@ -420,18 +466,6 @@
           <div class="reel" id="reel3">🏆</div>
         </div>
         <div class="slot-base"></div>
-      </div>
-      <div class="op op-vault" id="op4">
-        <div class="vault" id="vault">
-          <div class="vault-door">
-            <div class="vault-dial" id="vaultDial">
-              <span class="mark m1"></span><span class="mark m2"></span><span class="mark m3"></span><span class="mark m4"></span>
-              <b>7·3·9</b>
-            </div>
-          </div>
-          <div class="vault-lock" id="vaultLock">🔒</div>
-        </div>
-        <div class="vault-cap">CLASSIFIED · LEVEL 1</div>
       </div>
     </div>
 
@@ -489,7 +523,6 @@
   <a href="?c=1&preview=1">1. 올리브영 당첨</a>
   <a href="?c=2&preview=1">2. 스타벅스 당첨</a>
   <a href="?c=3&preview=1">3. 꽝(일일채용권)</a>
-  <a href="?c=4&preview=1">4. 꽝(악수·귀가권)</a>
 </div>
 
 <noscript><p style="padding:24px;text-align:center">자바스크립트를 켜야 행운권을 확인할 수 있습니다.</p></noscript>
@@ -576,37 +609,14 @@ const CARDS = {
     twist: '시스템 과열로 헛것을 봤네요!<br>총무 DNA가 너무 진해서<br><span class="hl">{name}님 종합 총무<br>일일 채용권 당첨!</span> 🫡',
     twistBtn: "👆 한 번 더 터치해 임명장(?) 확인!",
     twistFx: "fx-tilt", flash: "go-red"
-  },
-  "4": {
-    type: "miss", theme: "theme-dry", emoji: "🤝",
-    kicker: "1급 기밀 해제 완료", stamp: "꽝",
-    title: "박성호 부장님과의 따뜻한<br>악수권 1회 (+막차 귀가권)",
-    desc: "{name}님, 아쉽지만 꽝! 대신 오늘 박성호 부장님의<br>찐~한 격려 악수 1회와<br>안전한 귀가 응원을 듬뿍 드립니다 💨",
-    couponTitle: "📜 증서 수령 방법",
-    couponText: "박성호 부장님과 현장에서 악수 1회 + 막차 귀가 응원. 교환·환불·양도 불가.",
-    hudLabel: "CLASSIFIED VAULT",
-    hudSub: "1급 기밀 · 열람 등급: 본인 · 보안 서약 완료",
-    open: {
-      label: "{name}님, 1급 기밀 금고 잠금 해제 중...",
-      steps: [
-        [0, "{name}님, 1급 기밀 금고 잠금 해제 중..."],
-        [780, "금고 번호 7 · 3 · 9 입력..."],
-        [1400, "철컥 — 봉인이 해제되었습니다"]
-      ]
-    },
-    fakeClass: "fake-secret", fakeEmoji: "🎁",
-    fakeTitle: "3",
-    fakeDesc: "{name}님을 위한 평생 기억에 남을 전설의 선물",
-    fakeNote: "PLEASE STAND BY · 기밀 유지",
-    twistClass: "plain",
-    twist: '대단한 걸 기대하셨다면 죄송합니다!<br><span class="hl">{name}님께 박성호 부장님과의<br>따뜻한 악수권 1회 + 막차 귀가권!</span> 🤝<small>(교환·환불·양도 불가)</small>',
-    twistBtn: "👆 한 번 더 터치해 최종 증서 확인!",
-    twistFx: "fx-dry", flash: "go-dim"
   }
 };
 
 const params = new URLSearchParams(location.search);
-const cardId = CARDS[params.get("c")] ? params.get("c") : "1";
+const rawCode = params.get("c");
+const IS_PREVIEW = params.get("preview") === "1";
+const CODE_OK = !!CARDS[rawCode];
+const cardId = CODE_OK ? rawCode : "1";   // 잘못된 코드면 카드 데이터는 어차피 쓰이지 않음
 const DATA = CARDS[cardId];
 const IS_WIN = DATA.type === "win";
 document.body.dataset.card = cardId;
@@ -873,20 +883,67 @@ const Sfx = (() => {
 })();
 
 /* =========================================================
-   2. BGM (Suno mp3 · 없으면 조용히 폴백)
+   2. 개인 노래 (이름별 m4a · 재생 실패하면 효과음만으로 진행)
    ========================================================= */
-const bgm = document.getElementById("bgm");
-let bgmOk = true;
-bgm.addEventListener("error", () => { bgmOk = false; });
-function startBgm() {
-  if (!bgmOk) return;
-  try {
-    bgm.volume = 0.34;
-    bgm.muted = Sfx.muted;
-    const p = bgm.play();
-    if (p && typeof p.catch === "function") p.catch(() => { bgmOk = false; });
-  } catch (e) { bgmOk = false; }
+const songEl = document.getElementById("song");
+const songBtn = document.getElementById("songBtn");
+let songSrc = "";
+let songFailed = false;
+
+function songIsPlaying() {
+  return !!songSrc && !songFailed && !songEl.paused && !songEl.ended;
 }
+
+function refreshSongBtn() {
+  songBtn.classList.toggle("playing", songIsPlaying());
+  songBtn.classList.toggle("dim", !songSrc || songFailed);
+}
+
+songEl.addEventListener("playing", refreshSongBtn);
+songEl.addEventListener("pause", refreshSongBtn);
+songEl.addEventListener("ended", refreshSongBtn);
+songEl.addEventListener("error", () => {
+  if (!songSrc) return;
+  songFailed = true;
+  refreshSongBtn();
+  if (startSub && startBtn && !startBtn.disabled) {
+    startSub.textContent = "🔊 " + selectedName + "님 · 노래를 불러오지 못해 효과음으로 진행합니다";
+  }
+});
+songEl.volume = 1;
+
+function setSong(src) {
+  if (!src || songSrc === src) return;
+  songSrc = src;
+  songFailed = false;
+  songEl.setAttribute("src", src);
+  try { songEl.load(); } catch (e) {}
+  refreshSongBtn();
+}
+
+/* restart=true 면 처음부터. 실패해도 사이트 흐름은 그대로 진행 */
+function playSong(restart) {
+  if (!songSrc || songFailed) return false;
+  try {
+    songEl.muted = Sfx.muted;
+    if (restart) { try { songEl.currentTime = 0; } catch (e) {} }
+    const p = songEl.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+    return true;
+  } catch (e) { return false; }
+}
+
+songBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  Sfx.unlock();
+  if (!songSrc) {
+    songBtn.classList.remove("nudge");
+    void songBtn.offsetWidth;
+    songBtn.classList.add("nudge");
+    return;
+  }
+  playSong(true);
+});
 
 /* =========================================================
    3. 캔버스 파티클
@@ -911,14 +968,13 @@ addEventListener("resize", sizeFx);
 const PALETTES = {
   "1": ["#ffe9a3", "#ffd24a", "#ffb62e", "#fff6d8", "#f59e0b"],
   "2": ["#ffd6e8", "#ff9ec4", "#ffc9dd", "#fff3f7", "#a7f3d0"],
-  "3": ["#ff6b6b", "#ffd76a", "#ffe9a3"],
-  "4": ["#b9c9e2", "#8fa8c8", "#e2e8f0"]
+  "3": ["#ff6b6b", "#ffd76a", "#ffe9a3"]
 };
 
 function addConfetti(count, opts = {}) {
   if (!fxRaf) startFx(3000);
   const { fromTop = true, cx = innerWidth / 2, cy = innerHeight * 0.36, speed = 1 } = opts;
-  const pal = PALETTES[cardId];
+  const pal = PALETTES[cardId] || PALETTES["1"];
   for (let i = 0; i < count; i++) {
     const ang = Math.random() * Math.PI * 2;
     const sp = (2.5 + Math.random() * 7) * speed;
@@ -1110,10 +1166,6 @@ function resetOpening() {
   if (gn) gn.style.transform = "rotate(-90deg)";
   if (gp) gp.style.strokeDashoffset = "277";
   if (gv) gv.textContent = "0";
-  const vault = $("vault"), lock = $("vaultLock"), dial = $("vaultDial");
-  if (vault) vault.classList.remove("open");
-  if (lock) lock.textContent = "🔒";
-  if (dial) { dial.style.animation = "none"; void dial.offsetWidth; dial.style.animation = ""; }
   ["reel1", "reel2", "reel3"].forEach((id, i) => {
     const el = $(id);
     if (el) { el.classList.remove("hit"); el.textContent = ["🍀", "🎰", "🏆"][i]; el.style.filter = ""; }
@@ -1165,18 +1217,7 @@ function runOpening() {
       Sfx.slotStop();
     }, SCAN_MS - 200);
   }
-
-  if (cardId === "4") {
-    Sfx.lockTicks();
-    later(() => {
-      const vault = $("vault"), lock = $("vaultLock");
-      if (vault) vault.classList.add("open");
-      if (lock) lock.textContent = "🔓";
-      Sfx.unlockClunk();
-    }, 1300);
-  }
 }
-
 /* =========================================================
    6. 단계 전환
    ========================================================= */
@@ -1208,16 +1249,6 @@ function showFake() {
   if (cardId === "1") Sfx.alert();
   if (cardId === "2") Sfx.sadWater();
   if (cardId === "3") Sfx.tada();
-  if (cardId === "4") {
-    Sfx.drumroll(3.2);
-    [0.35, 1.15, 1.95].forEach((d, i) => {
-      later(() => {
-        if (phase !== "fake") return;
-        fakeTitle.textContent = String(3 - i);
-        Sfx.countBeep();
-      }, d * 1000);
-    });
-  }
 
   // 여운 후 터치 유도 (자동 진행 없음)
   later(() => { if (phase === "fake") showAct("👆 화면을 터치해 진짜 내막 확인하기", false); }, DWELL_MS);
@@ -1356,9 +1387,11 @@ function setHud(text) {
   hudText.classList.add("swap");
 }
 
-function beginShow() {
+function beginShow(restartSong) {
   Sfx.unlock();
-  startBgm();
+  if (songSrc) {
+    if (restartSong || !songIsPlaying()) playSong(true);
+  }
   screenStart.classList.remove("active");
   screenFinal.classList.remove("active");
   screenDrama.classList.add("active");
@@ -1379,18 +1412,27 @@ function beginShow() {
 
 /* ---- 이름 선택 ---- */
 const chips = Array.from(document.querySelectorAll(".name-chip"));
+const NAME_SONG = {};
+chips.forEach((c) => { if (c.dataset.song) NAME_SONG[c.dataset.name] = c.dataset.song; });
 let selectedName = "";
 
 function selectName(name) {
   selectedName = name.trim();
   userName = selectedName;
   chips.forEach((c) => c.classList.toggle("on", c.dataset.name === selectedName && !!selectedName));
+
+  // 첫 터치(이름 선택)에서 그 사람의 노래를 바로 시작 — 모바일 자동재생 정책 대응
+  const songPath = NAME_SONG[selectedName] || "";
+  if (songPath) { setSong(songPath); playSong(true); }
+
   if (selectedName) {
     startBtn.disabled = false;
-    startSub.textContent = "🔊 소리 켜짐 · " + selectedName + "님으로 시작";
+    startSub.textContent = (songFailed || !songSrc)
+      ? "🔊 " + selectedName + "님 · 효과음으로 진행"
+      : "🎵 " + selectedName + "님 전용 노래 재생 중 · 봉투를 열어보세요";
   } else {
     startBtn.disabled = true;
-    startSub.textContent = "🔊 소리 켜짐 · 이름을 먼저 선택해 주세요";
+    startSub.textContent = "🎵 이름을 선택하면 그분의 노래가 재생됩니다";
   }
   // 1번 터미널 첫 줄의 이름도 미리 반영
   const tn = $("termName1");
@@ -1409,13 +1451,13 @@ startBtn.addEventListener("click", () => {
   if (startBtn.disabled) return;
   Sfx.unlock();
   Sfx.click();
-  beginShow();
+  beginShow(false);
 });
 
 $("replayBtn").addEventListener("click", () => {
   Sfx.unlock();
   Sfx.click();
-  beginShow();
+  beginShow(true);
 });
 
 /* 다음 단계 터치 */
@@ -1436,7 +1478,7 @@ muteBtn.addEventListener("click", () => {
   Sfx.unlock();
   const next = !Sfx.muted;
   Sfx.setMuted(next);
-  if (bgmOk) bgm.muted = next;
+  songEl.muted = next;
   muteBtn.textContent = next ? "🔇" : "🔊";
   muteBtn.classList.toggle("off", next);
   muteBtn.setAttribute("aria-label", next ? "소리 켜기" : "소리 끄기");
@@ -1444,19 +1486,36 @@ muteBtn.addEventListener("click", () => {
 });
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) { Sfx.unlock(); if (bgmOk && phase !== "start") startBgm(); }
+  if (!document.hidden) Sfx.unlock();
 });
 
 window.LUCKY = {
   getPhase: () => phase,
   getCard: () => cardId,
+  getCodeOk: () => CODE_OK,
   getName: () => userName,
   getAudioState: () => Sfx.state,
-  getBgm: () => ({ ok: bgmOk, paused: bgm.paused, src: bgm.getAttribute("src") })
+  getSong: () => ({
+    src: songSrc, failed: songFailed, paused: songEl.paused, ended: songEl.ended,
+    time: Math.round((songEl.currentTime || 0) * 10) / 10,
+    duration: Math.round((songEl.duration || 0) * 10) / 10,
+    muted: songEl.muted, volume: songEl.volume
+  })
 };
 
 paintResult();
 selectName("");
+
+/* ---- 잘못된 코드 접근 ---- */
+if (!CODE_OK && !IS_PREVIEW) {
+  screenStart.classList.remove("active");
+  $("screenCode").classList.add("active");
+  songBtn.style.display = "none";
+  muteBtn.style.display = "none";
+  $("codeHome").addEventListener("click", () => {
+    location.replace(location.pathname);
+  });
+}
 </script>
 </body>
 </html>
