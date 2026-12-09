@@ -63,7 +63,8 @@
   #songBtn.playing{border-color:rgba(255,215,106,.75);color:#ffe9a3}
   #songBtn.dim{opacity:.42}
   #songBtn.nudge{animation:songNudge .45s ease}
-  #songBtn .eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+  #songBtn .eq{display:none;align-items:flex-end;gap:2px;height:12px}
+  #songBtn.playing .eq{display:inline-flex}
   #songBtn .eq i{width:2.5px;height:30%;border-radius:2px;background:#ffd76a;opacity:.5}
   #songBtn.playing .eq i{opacity:1;animation:eqBar .85s ease-in-out infinite}
   #songBtn .eq i:nth-child(2){animation-delay:.18s}
@@ -383,7 +384,7 @@
 <audio id="song" preload="auto" playsinline webkit-playsinline></audio>
 <button id="songBtn" type="button" class="dim" aria-label="노래 다시 듣기">
   <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-  <span>다시 듣기</span>
+  <span>🔁 다시 듣기</span>
 </button>
 
 <!-- ============ 0. 이름 선택 & 시작 ============ -->
