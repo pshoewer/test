@@ -915,6 +915,7 @@ const PALETTES = {
 };
 
 function addConfetti(count, opts = {}) {
+  if (!fxRaf) startFx(3000);
   const { fromTop = true, cx = innerWidth / 2, cy = innerHeight * 0.36, speed = 1 } = opts;
   const pal = PALETTES[cardId];
   for (let i = 0; i < count; i++) {
@@ -939,6 +940,7 @@ function addConfetti(count, opts = {}) {
 }
 
 function addGoldDust(count, cx, cy) {
+  if (!fxRaf) startFx(3000);
   const pal = PALETTES[cardId];
   for (let i = 0; i < count; i++) {
     const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
@@ -1050,7 +1052,7 @@ function fxLoop() {
       fxc.restore();
     }
   }
-  if (particles.length > 0 && performance.now() < fxStopAt) {
+  if (performance.now() < fxStopAt) {
     fxRaf = requestAnimationFrame(fxLoop);
   } else {
     fxc.clearRect(0, 0, innerWidth, innerHeight);
